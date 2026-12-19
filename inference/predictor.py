@@ -3,7 +3,7 @@ import pandas as pd
 import torch
 
 from models import load_cnn_lstm, load_sklearn_model
-from preprocessing import preprocess
+from preprocessing import CSVSource, preprocess
 
 from functools import lru_cache
 
@@ -86,7 +86,7 @@ def get_model(model_name: str, scenario: str):
     return load_sklearn_model(model_name, scenario)
     
 def predict(
-    csv: str,
+    csv: CSVSource | pd.DataFrame,
     model_name: str = "cnn_lstm",
     scenario: str = "full"
 ) -> pd.DataFrame:

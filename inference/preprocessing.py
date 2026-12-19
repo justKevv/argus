@@ -1,5 +1,10 @@
+from os import PathLike
+from typing import BinaryIO, TextIO
+
 import pandas as pd
 import numpy as np
+
+type CSVSource = str | PathLike[str] | BinaryIO | TextIO
 
 TIME_COLS = [
     "Flow Duration",
@@ -10,7 +15,7 @@ TIME_COLS = [
     "Idle Mean", "Idle Std", "Idle Max", "Idle Min",
 ]
 
-def load_csv(csv: str) -> pd.DataFrame:
+def load_csv(csv: CSVSource) -> pd.DataFrame:
     return pd.read_csv(csv, low_memory=False)
 
 def clean_flows(df: pd.DataFrame, checkpoint: dict) -> pd.DataFrame:
@@ -135,7 +140,7 @@ def standardize_features(
     return X
 
 def preprocess(
-    csv: str,
+    csv: CSVSource | pd.DataFrame,
     checkpoint: dict
 ) -> tuple[np.ndarray, pd.DataFrame]:
 
