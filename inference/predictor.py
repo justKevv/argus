@@ -5,6 +5,27 @@ import torch
 from models import load_cnn_lstm, load_sklearn_model
 from preprocessing import preprocess
 
+LABEL_MAP = {
+    "SSH-Bruteforce": "Brute Force",
+    "FTP-BruteForce": "Brute Force",
+
+    "DoS attacks-Slowloris": "DoS-Slow",
+    "DoS attacks-SlowHTTPTest": "DoS-Slow",
+
+    "Brute Force -Web": "Web Attack",
+    "Brute Force -XSS": "Web Attack",
+    "SQL Injection": "Web Attack",
+
+    "DDoS attacks-LOIC-HTTP": "DDoS-LOIC-HTTP",
+    "DDOS attack-HOIC": "DDoS-HOIC",
+    "DDOS attack-LOIC-UDP": "DDoS-LOIC-UDP",
+
+    "DoS attacks-Hulk": "DoS-Hulk",
+    "DoS attacks-GoldenEye": "DoS-GoldenEye",
+
+    "Infilteration": "Infiltration",
+}
+
 @torch.inference_mode()
 def predict_cnn_lstm(
     model: torch.nn.Module,
@@ -92,8 +113,13 @@ def predict(
 
     # Preserve ground truth when available
     if "Label" in metadata.columns:
-        results["Actual_Label"] = metadata["Label"]
-
+        results["Actual_Label"] = (
+            metadata["Label"]
+            .astype("string")
+            .str.strip()
+            .replace(LABEL_MAP)
+        )
+        
     return results
 
 if __name__ == "__main__":
