@@ -26,8 +26,22 @@ def predict_cnn_lstm(
     return np.concatenate(predictions)
 
 
-def predict_sklearn():
-    ...
+def predict_sklearn(
+    model,
+    X: np.ndarray,
+    batch_size: int = 8192
+) -> np.ndarray:
+
+    predictions = []
+
+    for start in range(0, len(X), batch_size):
+        batch = X[start:start + batch_size]
+
+        predicted = model.predict(batch)
+
+        predictions.append(predicted)
+
+    return np.concatenate(predictions)
 
 
 def decode_predictions():
