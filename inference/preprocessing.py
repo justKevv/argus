@@ -140,7 +140,7 @@ def preprocess(
 ) -> tuple[np.ndarray, pd.DataFrame]:
 
     # Load and clean traffic data
-    df = load_csv(csv)
+    df = csv if isinstance(csv, pd.DataFrame) else load_csv(csv)
     df = clean_flows(df, checkpoint)
 
     # One-hot encode protocol
