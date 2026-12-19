@@ -5,6 +5,8 @@ import torch
 from models import load_cnn_lstm, load_sklearn_model
 from preprocessing import preprocess
 
+from functools import lru_cache
+
 LABEL_MAP = {
     "SSH-Bruteforce": "Brute Force",
     "FTP-BruteForce": "Brute Force",
@@ -76,7 +78,13 @@ def decode_predictions(
 
     return labels[predictions]
 
+@lru_cache(maxsize=6)
+def get_model(model_name: str, scenario: str):
+    if model_name == "cnn_lstm":
+        return load_cnn_lstm(scenario)
 
+    return load_sklearn_model(model_name, scenario)
+    
 def predict(
     csv: str,
     model_name: str = "cnn_lstm",
@@ -84,12 +92,7 @@ def predict(
 ) -> pd.DataFrame:
 
     # Load selected model
-    if model_name == "cnn_lstm":
-        model, checkpoint = load_cnn_lstm(scenario)
-    else:
-        model, checkpoint = load_sklearn_model(
-            model_name, scenario
-        )
+    model, checkpoint = get_model(model_name, scenario)
 
     # Preprocess traffic
     X, metadata = preprocess(csv, checkpoint)
