@@ -2,6 +2,8 @@ import numpy as np
 import pandas as pd
 import torch
 
+from models import load_cnn_lstm, load_sklearn_model
+from preprocessing import preprocess
 
 @torch.inference_mode()
 def predict_cnn_lstm(
@@ -54,22 +56,63 @@ def decode_predictions(
     return labels[predictions]
 
 
-def predict():
-    ...
+def predict(
+    csv: str,
+    model_name: str = "cnn_lstm",
+    scenario: str = "full"
+) -> pd.DataFrame:
 
-if __name__ == "__main__":
-    from models import load_cnn_lstm
-    from preprocessing import preprocess
+    # Load selected model
+    if model_name == "cnn_lstm":
+        model, checkpoint = load_cnn_lstm(scenario)
+    else:
+        model, checkpoint = load_sklearn_model(
+            model_name, scenario
+        )
 
-    csv = "../data/ids2018/Wednesday-28-02-2018_TrafficForML_CICFlowMeter.csv"
-
-    model, checkpoint = load_cnn_lstm("full")
-
+    # Preprocess traffic
     X, metadata = preprocess(csv, checkpoint)
 
-    predictions = predict_cnn_lstm(model, X)
+    # Run inference
+    if model_name == "cnn_lstm":
+        predictions = predict_cnn_lstm(model, X)
+    else:
+        predictions = predict_sklearn(model, X)
 
-    print("Input shape:", X.shape)
-    print("Prediction shape:", predictions.shape)
-    print("First 20 predictions:", predictions[:20])
-    print("Unique predictions:", np.unique(predictions))
+    # Decode predictions
+    decoded = decode_predictions(predictions, checkpoint)
+
+    # Build results
+    results = pd.DataFrame({
+        "Timestamp": metadata["Timestamp"],
+        "Protocol": metadata["Protocol"],
+        "Prediction": decoded,
+        "Is_Attack": predictions != checkpoint["benign_label_id"],
+    })
+
+    # Preserve ground truth when available
+    if "Label" in metadata.columns:
+        results["Actual_Label"] = metadata["Label"]
+
+    return results
+
+if __name__ == "__main__":
+    csv = "../data/ids2018/Wednesday-28-02-2018_TrafficForML_CICFlowMeter.csv"
+
+    results = predict(csv, "cnn_lstm", "full")
+
+    print(results.head(10))
+
+    print("\nPrediction counts:")
+    print(results["Prediction"].value_counts())
+
+    print("\nTotal windows:", len(results))
+    print("Normal:", (~results["Is_Attack"]).sum())
+    print("Abnormal:", results["Is_Attack"].sum())
+
+    if "Actual_Label" in results.columns:
+        print("\nActual vs predicted:")
+        print(pd.crosstab(
+            results["Actual_Label"],
+            results["Prediction"]
+        ).to_string())
