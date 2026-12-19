@@ -2,6 +2,7 @@ from pathlib import Path
 
 import torch
 from torch import nn
+import joblib
 
 torch.backends.mkldnn.enabled = False
 
@@ -62,6 +63,20 @@ def load_cnn_lstm(scenario: str = "full"):
 
     return model, checkpoint
 
+def load_sklearn_model(model_name: str, scenario: str = "full"):
+    if model_name not in ("decision_tree", "linear_svm"):
+        raise ValueError("Invalid model name")
+
+    if scenario not in ("full", "capped"):
+        raise ValueError("Scenario must be 'full' or 'capped'")
+
+    model_path = ARTIFACTS_DIR / f"{model_name}_{scenario}.joblib"
+
+    checkpoint = joblib.load(model_path)
+    model = checkpoint["model"]
+
+    return model, checkpoint
+
 if __name__ == "__main__":
     model, checkpoint = load_cnn_lstm("full")
 
@@ -84,3 +99,9 @@ if __name__ == "__main__":
 
     print("Input shape:", x.shape)
     print("Output shape:", output.shape)
+
+    tree, tree_checkpoint = load_sklearn_model("decision_tree")
+    svm, svm_checkpoint = load_sklearn_model("linear_svm")
+
+    print("Decision Tree:", tree)
+    print("SVM:", svm)
