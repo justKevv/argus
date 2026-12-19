@@ -44,8 +44,14 @@ def predict_sklearn(
     return np.concatenate(predictions)
 
 
-def decode_predictions():
-    ...
+def decode_predictions(
+    predictions: np.ndarray,
+    checkpoint: dict
+) -> np.ndarray:
+
+    labels = np.asarray(checkpoint["class_labels"])
+
+    return labels[predictions]
 
 
 def predict():
