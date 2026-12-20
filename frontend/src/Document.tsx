@@ -12,11 +12,10 @@ export default function Document(props: ParentProps) {
       <head>
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
-        <link rel="icon" href="/favicon.ico" />
-        <title>Solid App</title>
+        <title>Argus · Traffic monitor</title>
         <HydrationScript />
       </head>
-      <body class="text-center font-sans">{props.children}</body>
+      <body class="min-w-80 bg-[#f5f6f7] font-sans text-[#1a1c20] [font-synthesis:none]">{props.children}</body>
     </html>
   );
 }
