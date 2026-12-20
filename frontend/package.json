@@ -31,6 +31,7 @@
     "@solidjs/meta": "^2.0.0",
     "@solidjs/router": "^2.0.0",
     "@solidjs/web": "^2.0.0",
+    "cuelume": "^0.2.10",
     "solid-js": "^2.0.0"
   },
   "workspaces": ["."]
