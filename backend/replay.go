@@ -15,11 +15,11 @@ func replayEvents(client *http.Client) http.HandlerFunc {
 		data, err := os.ReadFile("window.json")
 		if err != nil {
 			http.Error(w, "Could not read replay fixture", http.StatusInternalServerError)
-			return 
+			return
 		}
 
 		var fixture struct {
-			Flows []json.RawMessage `json:flows`
+			Flows []json.RawMessage `json:"flows"`
 		}
 
 		if err := json.Unmarshal(data, &fixture); err != nil ||
@@ -43,9 +43,9 @@ func replayEvents(client *http.Client) http.HandlerFunc {
 
 		for i, flow := range fixture.Flows {
 			select {
-				case <-r.Context().Done():
-					return
-				case <-time.After(200 * time.Millisecond):
+			case <-r.Context().Done():
+				return
+			case <-time.After(200 * time.Millisecond):
 			}
 
 			window = append(window, flow)
@@ -64,7 +64,7 @@ func replayEvents(client *http.Client) http.HandlerFunc {
 				return 
 			}
 
-			result, err := predictWindow(client, body)
+			result, err := predictWindow(r.Context(), client, body)
 			if err != nil {
 				_ = send("replay_error", []byte(`{"message":"Inference request failed"}`))
 				return
