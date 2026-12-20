@@ -3,6 +3,13 @@ import { fileRoutes } from 'filesystem-routing/vite';
 import { defineConfig } from 'vitest/config';
 import solid from '@solidjs/vite-plugin';
 
+const inferenceProxy = {
+  '/api/inference': {
+    target: 'http://127.0.0.1:8001',
+    rewrite: (path: string) => path.replace(/^\/api\/inference/, ''),
+  },
+};
+
 export default defineConfig({
   // Turnkey client mode: no index.html and no mount file — the plugin generates
   // the entries around src/App.tsx (wrapped in src/Document.tsx) and `vite build`
@@ -16,7 +23,10 @@ export default defineConfig({
   ],
   server: {
     port: 3000,
+    fs: { allow: ['.', '../backend/window.json'] },
+    proxy: inferenceProxy,
   },
+  preview: { proxy: inferenceProxy },
   test: {
     environment: 'jsdom',
     globals: false,
