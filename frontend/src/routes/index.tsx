@@ -161,7 +161,7 @@ export default function Home() {
         </GuidedMonitorSection>
 
         <GuidedMonitorSection>
-          <PredictionsPanel replayMode={replayMode()} predictions={predictions()} running={running()} />
+          <PredictionsPanel replayMode={replayMode()} predictions={predictions()} running={running()} settings={settings()} />
         </GuidedMonitorSection>
       </div>
     </main>
