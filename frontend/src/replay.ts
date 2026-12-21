@@ -28,7 +28,7 @@ const recordings = import.meta.glob('../../backend/window.json', {
   query: '?url&no-inline',
 }) as Record<string, string>;
 
-const inferenceUrl = (import.meta.env.VITE_INFERENCE_URL || '/api/inference').replace(/\/$/, '');
+const apiUrl = (import.meta.env.VITE_API_URL || '/api').replace(/\/$/, '');
 
 export async function loadRecording(signal: AbortSignal): Promise<Flow[]> {
   const url = recordings['../../backend/window.json'];
@@ -67,7 +67,7 @@ export async function classifyWindow(
   signal: AbortSignal,
 ): Promise<Prediction> {
   const query = new URLSearchParams({ model_name: model.id, scenario: training });
-  const response = await fetch(`${inferenceUrl}/predict/window?${query}`, {
+  const response = await fetch(`${apiUrl}/predict/window?${query}`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ flows }),
